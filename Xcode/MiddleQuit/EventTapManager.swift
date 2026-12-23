@@ -131,9 +131,11 @@ final class EventTapManager {
     }
 
     private func createTap(tap: CGEventTapLocation, options: CGEventTapOptions, eventsOfInterest: CGEventMask) -> Bool {
+        // Last in line, as apps like WheelClick turn a trackpad click into a middle click inside their own tap.
+        // Ahead of them we'd only see the original left click, so it would depend on which app opened first.
         guard let tapPort = CGEvent.tapCreate(
             tap: tap,
-            place: .headInsertEventTap,
+            place: .tailAppendEventTap,
             options: options,
             eventsOfInterest: eventsOfInterest,
             callback: { proxy, type, event, refcon in
